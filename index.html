@@ -198,20 +198,40 @@
   .spotify-card::after {
     content: '♫'; position: absolute; right: -15px; bottom: -35px; font-size: 8rem; opacity: 0.07; color: var(--cover);
   }
-  .art { width: clamp(64px, min(70cqi, 52cqb), 380px); height: clamp(64px, min(70cqi, 52cqb), 380px); border-radius: calc(var(--radius) * 0.7); background: var(--glass-strong); object-fit: cover; flex-shrink: 0;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cover) 35%, transparent), 0 8px 26px color-mix(in srgb, var(--cover) 45%, transparent); }
+
+  /* ---------- Spotify-Player: Cover links, Titel/Künstler/Herz/Lautstärke rechts, darunter Fortschritt und große Steuerung ---------- */
+  .sp-player { display: flex; flex-direction: column; justify-content: space-between; gap: 3cqb; width: 100%; flex: 1; min-height: 0; }
+  .sp-top { display: flex; align-items: center; gap: 5cqi; flex: 1; min-height: 0; }
+  .art { width: min(44cqi, 46cqb); height: min(44cqi, 46cqb); flex: none; border-radius: 18px; background: var(--glass-strong); object-fit: cover;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 14px 40px color-mix(in srgb, var(--cover) 45%, transparent); }
+  /* Rechte Spalte: alles auf einer Mittellinie - Titel, Künstler, Herz und Lautsprecher */
+  .sp-info { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1.2cqb; }
+  .sp-info .track { font-size: calc(clamp(1rem, min(5.2cqi, 6.5cqb), 1.8rem) * var(--fs, 1)); line-height: 1.15; white-space: normal; max-width: 100%;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+  .sp-info .artist { font-size: calc(clamp(0.85rem, min(3.8cqi, 4.8cqb), 1.25rem) * var(--fs, 1)); }
+  .sp-acts { display: flex; justify-content: center; gap: 2cqi; margin-top: 2.2cqb; }
+  .sp-btn { border: none; background: none; color: var(--text); display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer;
+    transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease; }
+  .sp-btn:active { transform: scale(0.92); }
+  .sp-btn svg { display: block; width: 50%; height: 50%; }
+  .sp-acts .sp-btn { width: clamp(38px, 8cqi, 52px); height: clamp(38px, 8cqi, 52px); background: var(--glass-strong); border: 1px solid var(--border); }
+  .sp-btn.heart { color: var(--sub); }
+  .sp-btn.heart.liked { color: #ff5c8a; }
+  .sp-btn.heart.liked svg { fill: currentColor; }
+  .sp-prog { width: 100%; }
+  .progress-bar { height: clamp(5px, 1.1cqb, 8px); border-radius: 4px; background: rgba(255,255,255,0.14); position: relative; }
+  .progress-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; border-radius: 4px; background: var(--cover); transition: width 0.8s linear; }
+  .progress-fill::after { content: ''; position: absolute; right: -7px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,0.5); }
+  .sp-times { display: flex; justify-content: space-between; color: var(--sub); font-size: calc(0.8rem * var(--fs, 1)); font-variant-numeric: tabular-nums; margin-top: 1.4cqb; }
+  .controls { display: flex; align-items: center; justify-content: space-between; padding: 0 1cqi; }
+  .sp-ghost { width: clamp(36px, 9.4cqi, 58px); height: clamp(36px, 9.4cqi, 58px); color: var(--sub); position: relative; }
+  .sp-ghost.on { color: var(--cover); }
+  .sp-ghost .rep1 { position: absolute; right: 18%; bottom: 14%; font-size: 0.6rem; font-weight: 800; }
+  .sp-soft { width: clamp(40px, 12.4cqi, 74px); height: clamp(40px, 12.4cqi, 74px); background: var(--glass-strong); border: 1px solid var(--border); }
+  .sp-play { width: clamp(48px, 16.5cqi, 100px); height: clamp(48px, 16.5cqi, 100px); background: var(--cover); color: #0b0b10; }
+  .sp-play svg { width: 42%; height: 42%; }
   .track { font-weight: 700; font-size: calc(clamp(0.8rem, min(5.2cqi, 6.5cqb), 1.8rem) * var(--fs, 1)); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .artist { color: var(--sub); font-size: calc(clamp(0.75rem, min(4.2cqi, 5.2cqb), 1.4rem) * var(--fs, 1)); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .progress-bar { width: 100%; height: clamp(4px, 1.1cqb, 8px); background: rgba(255,255,255,0.12); border-radius: 3px; overflow: hidden; }
-  .progress-fill { height: 100%; width: 0%; background: var(--cover); transition: width 0.8s linear; }
-  .controls { display: flex; align-items: center; gap: min(3cqi, 4.5cqb); }
-  .ctrl-btn { background: var(--glass-strong); border: 1px solid var(--border); color: var(--text); border-radius: 50%;
-    width: clamp(34px, min(11cqi, 13cqb), 68px); height: clamp(34px, min(11cqi, 13cqb), 68px); font-size: calc(clamp(0.85rem, min(5cqi, 6cqb), 1.5rem) * var(--fs, 1)); cursor: pointer;
-    transition: transform 0.15s ease; }
-  .ctrl-btn:active { transform: scale(0.92); }
-  .ctrl-btn.main { width: clamp(40px, min(15cqi, 17cqb), 88px); height: clamp(40px, min(15cqi, 17cqb), 88px); background: var(--cover); border: none; font-size: calc(clamp(0.9rem, min(6.5cqi, 7.5cqb), 1.8rem) * var(--fs, 1)); color: #0b0b10; }
-  .ctrl-btn.heart { color: var(--sub); background: none; border: none; width: clamp(34px, min(13cqi,18cqb), 44px); height: clamp(34px, min(13cqi,18cqb), 44px); font-size: calc(clamp(0.95rem, min(8cqi, 10.5cqb), 1.25rem) * var(--fs, 1)); display: flex; align-items: center; justify-content: center; }
-  .ctrl-btn.heart.liked { color: #ff5c8a; }
   .conn-note { font-size: calc(clamp(0.75rem, min(3.5cqi, 6cqb), 0.72rem) * var(--fs, 1)); color: var(--sub); }
   .conn-note button { margin-top: 4px; }
   .link-btn { background: var(--violet); color: #fff; border: none; border-radius: 30px; padding: 9px 18px; font-size: 0.85rem; cursor: pointer; font-weight: 600; }
@@ -418,12 +438,6 @@
   html[data-theme="mono"] .sb-clock { font-weight: 200; }
 
   /* ---------- Spotify-Ausbau ---------- */
-  .ctrl-btn.mini { background: none; border: none; color: var(--sub); padding: 0; position: relative;
-    width: clamp(26px, min(10cqi, 14cqb), 34px); height: clamp(26px, min(10cqi, 14cqb), 34px); display: flex; align-items: center; justify-content: center; }
-  .ctrl-btn.mini svg { width: 60%; height: 60%; }
-  .ctrl-btn.mini.on { color: var(--cover); }
-  .ctrl-btn.mini .rep1 { position: absolute; right: 1px; bottom: 1px; font-size: 0.5rem; font-weight: 800; }
-  .ctrl-btn.heart.heart-corner { position: absolute; top: 8px; left: 8px; z-index: 3; }
   /* Spotify-Seiten als Reiter */
   .sp-switch { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 3; display: flex; gap: 2px;
     background: rgba(0,0,0,0.18); border: 1px solid var(--border); border-radius: 10px; padding: 2px; }
@@ -1171,29 +1185,45 @@ function applyCoverColor(url) {
   img.src = url;
 }
 
+const SP_ICON = {
+  prev: '<svg viewBox="0 0 24 24"><path d="M6 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M19 5.5v13a.8.8 0 0 1-1.25.66l-9-6.5a.8.8 0 0 1 0-1.3l9-6.5A.8.8 0 0 1 19 5.5z" fill="currentColor"/></svg>',
+  next: '<svg viewBox="0 0 24 24"><path d="M18 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 5.5v13a.8.8 0 0 0 1.25.66l9-6.5a.8.8 0 0 0 0-1.3l-9-6.5A.8.8 0 0 0 5 5.5z" fill="currentColor"/></svg>',
+  play: '<svg viewBox="0 0 24 24"><path d="M7.2 4.8v14.4a1 1 0 0 0 1.5.86l11.3-7.2a1 1 0 0 0 0-1.72L8.7 3.94a1 1 0 0 0-1.5.86z" fill="currentColor" transform="translate(-1.6 0)"/></svg>',
+  pause: '<svg viewBox="0 0 24 24"><rect x="6" y="4.5" width="4.2" height="15" rx="1.3" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.3" fill="currentColor"/></svg>',
+  shuffle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>',
+  repeat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
+  vol: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>'
+};
+function fmtTime(ms) { const t = Math.max(0, Math.floor((ms || 0) / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
 function renderPlayer() {
   spotifyView = 'player';
   card.innerHTML = `
-    <button class="ctrl-btn heart heart-corner" id="heartBtn" title="Zu Lieblingssongs">♡</button>
-    <img class="art" id="art" alt="">
-    <div style="min-width:0; width:100%;">
-      <div class="track" id="track">Lädt…</div>
-      <div class="artist" id="artist"></div>
-    </div>
-    <div class="progress-bar" style="width:100%;"><div class="progress-fill" id="progressFill"></div></div>
-    <div class="controls">
-      <button class="ctrl-btn mini" id="shuffleBtn" title="Zufallswiedergabe">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
-      </button>
-      <button class="ctrl-btn" id="prevBtn">⏮</button>
-      <button class="ctrl-btn main" id="playBtn">▶</button>
-      <button class="ctrl-btn" id="nextBtn">⏭</button>
-      <button class="ctrl-btn mini" id="repeatBtn" title="Wiederholen" data-state="off">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
-        <span class="rep1"></span>
-      </button>
-    </div>
-    <div class="conn-note" id="connNote"></div>`;
+    <div class="sp-player">
+      <div class="sp-top">
+        <img class="art" id="art" alt="">
+        <div class="sp-info">
+          <div class="track" id="track">Lädt…</div>
+          <div class="artist" id="artist"></div>
+          <div class="sp-acts">
+            <button class="sp-btn heart" id="heartBtn" title="Zu Lieblingssongs">${SP_ICON.heart}</button>
+            <button class="sp-btn" id="volBtn" title="Gerät &amp; Lautstärke">${SP_ICON.vol}</button>
+          </div>
+          <div class="conn-note" id="connNote"></div>
+        </div>
+      </div>
+      <div class="sp-prog">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="sp-times"><span id="timeNow">0:00</span><span id="timeTotal">0:00</span></div>
+      </div>
+      <div class="controls">
+        <button class="sp-btn sp-ghost" id="shuffleBtn" title="Zufallswiedergabe">${SP_ICON.shuffle}</button>
+        <button class="sp-btn sp-soft" id="prevBtn" title="Zurück">${SP_ICON.prev}</button>
+        <button class="sp-btn sp-play" id="playBtn" title="Play/Pause">${SP_ICON.play}</button>
+        <button class="sp-btn sp-soft" id="nextBtn" title="Weiter">${SP_ICON.next}</button>
+        <button class="sp-btn sp-ghost" id="repeatBtn" title="Wiederholen" data-state="off">${SP_ICON.repeat}<span class="rep1"></span></button>
+      </div>
+    </div>`;
   card.prepend(spotifySwitch('player'));
   restartAnim(card, 'swap-in');
   lastTrackId = null;
@@ -1221,6 +1251,7 @@ function renderPlayer() {
     await spotifyApi(playing ? '/me/player/pause' : '/me/player/play', 'PUT');
     setTimeout(pollNow, 300);
   };
+  document.getElementById('volBtn').onclick = () => renderSpotifyPanel('device');
   document.getElementById('heartBtn').onclick = async (e) => {
     const btn = e.currentTarget;
     const trackId = btn.dataset.trackId;
@@ -1229,7 +1260,6 @@ function renderPlayer() {
     const liked = btn.classList.contains('liked');
     await spotifyApi('/me/library?uris=' + encodeURIComponent(uri), liked ? 'DELETE' : 'PUT');
     btn.classList.toggle('liked');
-    btn.textContent = liked ? '♡' : '♥';
   };
   pollNow();
 }
@@ -1467,7 +1497,7 @@ async function pollNow() {
   if (spotifyBroken || isOffline) return;
   if (!data || !data.item) {
     trackEl.textContent = 'Nichts aktuell'; artistEl.textContent = '';
-    playBtn.textContent = '▶'; playBtn.dataset.playing = '0';
+    playBtn.innerHTML = SP_ICON.play; playBtn.dataset.playing = '0';
     if (noteEl && !noteEl.textContent) noteEl.textContent = data ? 'Spotify pausiert' : 'Kein aktives Gerät – unter ☰ › Gerät wählen';
     return;
   }
@@ -1478,17 +1508,19 @@ async function pollNow() {
   if (img && artEl.getAttribute('src') !== img) artEl.src = img;
   const dur = data.item.duration_ms || 0, pos = data.progress_ms || 0;
   fillEl.style.width = dur ? Math.min(100, (pos / dur) * 100) + '%' : '0%';
-  playBtn.textContent = data.is_playing ? '⏸' : '▶';
+  playBtn.innerHTML = data.is_playing ? SP_ICON.pause : SP_ICON.play;
+  const tn = document.getElementById('timeNow'), tt = document.getElementById('timeTotal');
+  if (tn) tn.textContent = fmtTime(pos); if (tt) tt.textContent = fmtTime(dur);
   playBtn.dataset.playing = data.is_playing ? '1' : '0';
   if (noteEl) noteEl.textContent = '';
   if (heartBtn && data.item.id && data.item.id !== lastTrackId) {
     lastTrackId = data.item.id;
     heartBtn.dataset.trackId = data.item.id;
-    heartBtn.classList.remove('liked'); heartBtn.textContent = '♡';
+    heartBtn.classList.remove('liked');
     const uri = 'spotify:track:' + data.item.id;
     const contains = await spotifyApi('/me/library/contains?uris=' + encodeURIComponent(uri), 'GET');
     const isLiked = Array.isArray(contains) ? contains[0] : (contains ? contains[uri] : false);
-    if (isLiked) { heartBtn.classList.add('liked'); heartBtn.textContent = '♥'; }
+    if (isLiked) heartBtn.classList.add('liked');
   }
 }
 function startPolling() {
