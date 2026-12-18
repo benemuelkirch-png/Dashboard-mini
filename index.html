@@ -28,7 +28,6 @@
     set('--number-font', a.fontNum || '');
     r.classList.toggle('no-cover', a.coverColor === false);
     // Display steht unter den Monitoren: Maus kommt von oben -> oft geklickte Kacheln nach oben
-    r.classList.toggle('actions-top', a.actionsTop !== false);
     r.classList.toggle('hide-kw', a.showKw === false);
     r.classList.toggle('no-anim', a.animations === false);
     r.classList.toggle('clock-sec', a.showSeconds === true);
@@ -64,7 +63,7 @@
     --radius: 6px;
   }
   /* Minimal = ruhige schwarze Flächen, aber Farbe überall dort, wo sie etwas bedeutet
-     (Status, Auftragsart, Priorität, Albumcover). Farben leicht gedämpft. */
+     (Albumcover, Wetter). Farben leicht gedämpft. */
   html[data-theme="mono"] #ambient { display: none; }
   html[data-theme="mono"] .card { backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
   html[data-theme="mono"] .card::after { display: none; }
@@ -80,7 +79,6 @@
   html[data-theme="mono"] .art { box-shadow: 0 0 0 1px var(--border); }
   html[data-theme="mono"] .link-btn,
   html[data-theme="mono"] .modal-save { background: #fff; color: #000; }
-  html[data-theme="mono"] li.done .check { color: #000; }
   html[data-theme="mono"] .sd-btn:hover,
   html[data-theme="mono"] .pl-row:hover,
   html[data-theme="mono"] .set-btn:hover { background: #1e1e1e; }
@@ -149,7 +147,7 @@
     background:
       radial-gradient(circle at 28% 82%, color-mix(in srgb, var(--cover) 22%, transparent), transparent 55%),
       radial-gradient(circle at 92% 12%, color-mix(in srgb, var(--cover) 14%, transparent), transparent 45%); }
-  .col-left, .col-right { position: relative; z-index: 1; }
+  .col-main, .col-side { position: relative; z-index: 1; }
 
   button, input { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   button { font-family: inherit; user-select: none; }
@@ -164,17 +162,18 @@
   .card::after { pointer-events: none; }
   h2 { font-size: calc(clamp(0.8rem, min(3.4cqi, 5.5cqb), 1.05rem) * var(--fs, 1)); font-weight: 600; color: var(--sub); margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
 
-  /* Spalten */
-  .col-left { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: var(--gap, 12px); min-width: 0; min-height: 0; }
-  .col-right { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-  .col-left .card { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 8px; min-width: 0; min-height: 0; }
+  /* Spalten: links Spotify über die volle Höhe, rechts Uhr, Wetter und Schnellzugriff */
+  .col-main { flex: 1.55; display: flex; min-width: 0; min-height: 0; }
+  .col-main .card { flex: 1; }
+  .col-side { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.05fr) minmax(0, 0.8fr) minmax(0, 2.1fr); gap: var(--gap, 12px); min-width: 0; min-height: 0; }
+  .col-main .card, .col-side .card { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 8px; min-width: 0; min-height: 0; }
 
-  /* Oben links: Uhrzeit/Datum/KW */
+  /* Uhrzeit/Datum/KW */
   .time-card { gap: min(2cqi, 3cqb); }
   .time-card::after {
     content: '🕐'; position: absolute; right: -20px; bottom: -30px; font-size: 7rem; opacity: 0.06;
   }
-  .clock { font-family: var(--number-font); font-weight: 800; font-size: calc(clamp(1.6rem, min(19cqi, 26cqb), 7rem) * var(--fs-clock, 1) * var(--clock-sec, 1)); line-height: 1;
+  .clock { font-family: var(--number-font); font-weight: 800; font-size: calc(clamp(1.6rem, min(22cqi, 34cqb), 7rem) * var(--fs-clock, 1) * var(--clock-sec, 1)); line-height: 1;
     display: flex; font-variant-numeric: tabular-nums; overflow: hidden; padding: 0.05em 0; }
   .clock .d { display: inline-block;
     background: linear-gradient(120deg, #fff, var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -187,27 +186,30 @@
   .weather-card::after {
     content: '☁️'; position: absolute; left: -25px; top: -25px; font-size: 6rem; opacity: 0.06;
   }
-  .weather-temp { font-family: var(--number-font); font-size: calc(clamp(1.6rem, min(20cqi, 28cqb), 3.4rem) * var(--fs, 1)); font-weight: 700; }
+  /* Wetter als flache Kachel: Icon links, Werte rechts daneben */
+  .col-side .weather-card { flex-direction: row; gap: 4cqi; }
+  .weather-info { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 1px; min-width: 0; }
+  .weather-temp { font-family: var(--number-font); font-size: calc(clamp(1.6rem, min(13cqi, 30cqb), 3.2rem) * var(--fs, 1)); font-weight: 700; line-height: 1.05; }
   .weather-desc { color: var(--sub); font-size: calc(clamp(0.75rem, min(6cqi, 8.5cqb), 1rem) * var(--fs, 1)); }
   .weather-minmax { color: var(--sub); font-size: calc(clamp(0.75rem, min(5cqi, 7.5cqb), 0.95rem) * var(--fs, 1)); padding: 0.6cqi 2.5cqi; background: var(--weather-soft); border-radius: 20px; margin-top: 2px; }
-  .weather-icon { font-size: calc(clamp(1.8rem, min(24cqi, 30cqb), 3.8rem) * var(--fs, 1)); filter: drop-shadow(0 4px 10px rgba(245,185,92,0.35)); }
+  .weather-icon { font-size: calc(clamp(1.8rem, min(20cqi, 46cqb), 3.8rem) * var(--fs, 1)); filter: drop-shadow(0 4px 10px rgba(245,185,92,0.35)); }
 
   /* Spotify */
   .spotify-card::after {
     content: '♫'; position: absolute; right: -15px; bottom: -35px; font-size: 8rem; opacity: 0.07; color: var(--cover);
   }
-  .art { width: clamp(64px, min(34cqi, 42cqb), 130px); height: clamp(64px, min(34cqi, 42cqb), 130px); border-radius: calc(var(--radius) * 0.7); background: var(--glass-strong); object-fit: cover; flex-shrink: 0;
+  .art { width: clamp(64px, min(70cqi, 52cqb), 380px); height: clamp(64px, min(70cqi, 52cqb), 380px); border-radius: calc(var(--radius) * 0.7); background: var(--glass-strong); object-fit: cover; flex-shrink: 0;
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--cover) 35%, transparent), 0 8px 26px color-mix(in srgb, var(--cover) 45%, transparent); }
-  .track { font-weight: 700; font-size: calc(clamp(0.8rem, min(7cqi, 10cqb), 1.15rem) * var(--fs, 1)); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .artist { color: var(--sub); font-size: calc(clamp(0.75rem, min(6cqi, 8.5cqb), 1rem) * var(--fs, 1)); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .progress-bar { width: 100%; height: 4px; background: rgba(255,255,255,0.12); border-radius: 3px; overflow: hidden; }
+  .track { font-weight: 700; font-size: calc(clamp(0.8rem, min(5.2cqi, 6.5cqb), 1.8rem) * var(--fs, 1)); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .artist { color: var(--sub); font-size: calc(clamp(0.75rem, min(4.2cqi, 5.2cqb), 1.4rem) * var(--fs, 1)); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .progress-bar { width: 100%; height: clamp(4px, 1.1cqb, 8px); background: rgba(255,255,255,0.12); border-radius: 3px; overflow: hidden; }
   .progress-fill { height: 100%; width: 0%; background: var(--cover); transition: width 0.8s linear; }
-  .controls { display: flex; align-items: center; gap: min(2.5cqi, 4cqb); }
+  .controls { display: flex; align-items: center; gap: min(3cqi, 4.5cqb); }
   .ctrl-btn { background: var(--glass-strong); border: 1px solid var(--border); color: var(--text); border-radius: 50%;
-    width: clamp(34px, min(13cqi, 18cqb), 46px); height: clamp(34px, min(13cqi, 18cqb), 46px); font-size: calc(clamp(0.85rem, min(6cqi, 8.5cqb), 1.05rem) * var(--fs, 1)); cursor: pointer;
+    width: clamp(34px, min(11cqi, 13cqb), 68px); height: clamp(34px, min(11cqi, 13cqb), 68px); font-size: calc(clamp(0.85rem, min(5cqi, 6cqb), 1.5rem) * var(--fs, 1)); cursor: pointer;
     transition: transform 0.15s ease; }
   .ctrl-btn:active { transform: scale(0.92); }
-  .ctrl-btn.main { width: clamp(40px, min(16cqi, 22cqb), 54px); height: clamp(40px, min(16cqi, 22cqb), 54px); background: var(--cover); border: none; font-size: calc(clamp(0.9rem, min(7cqi, 9.5cqb), 1.15rem) * var(--fs, 1)); color: #0b0b10; }
+  .ctrl-btn.main { width: clamp(40px, min(15cqi, 17cqb), 88px); height: clamp(40px, min(15cqi, 17cqb), 88px); background: var(--cover); border: none; font-size: calc(clamp(0.9rem, min(6.5cqi, 7.5cqb), 1.8rem) * var(--fs, 1)); color: #0b0b10; }
   .ctrl-btn.heart { color: var(--sub); background: none; border: none; width: clamp(34px, min(13cqi,18cqb), 44px); height: clamp(34px, min(13cqi,18cqb), 44px); font-size: calc(clamp(0.95rem, min(8cqi, 10.5cqb), 1.25rem) * var(--fs, 1)); display: flex; align-items: center; justify-content: center; }
   .ctrl-btn.heart.liked { color: #ff5c8a; }
   .conn-note { font-size: calc(clamp(0.75rem, min(3.5cqi, 6cqb), 0.72rem) * var(--fs, 1)); color: var(--sub); }
@@ -235,11 +237,6 @@
   .swap-in { animation: swapIn 0.5s cubic-bezier(.2,.8,.2,1); }
   @keyframes swapIn { from { opacity: 0; transform: perspective(700px) rotateY(-14deg) scale(0.97); } to { opacity: 1; transform: none; } }
 
-  /* ToDo rechts, volle Höhe */
-  .todo-card { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-  form { display: flex; gap: 8px; margin-bottom: 10px; }
-  form input[type=text] { flex: 1; font-size: calc(clamp(0.9rem, 2.3cqi, 1.1rem) * var(--fs, 1)); padding: 10px 14px; }
-  form .link-btn { font-size: calc(clamp(0.95rem, 2.4cqi, 1.15rem) * var(--fs, 1)); padding: 10px 20px; }
   ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; flex: 1; }
   /* Keine Scrollbalken - scrollen geht trotzdem per Mausrad */
   ul, .pl-list { scrollbar-width: none; }
@@ -247,14 +244,6 @@
   li { display: flex; align-items: center; gap: 10px; padding: clamp(8px, 1.6cqi, 16px) clamp(10px, 2cqi, 18px); background: var(--glass-strong); border: 1px solid var(--border); border-radius: calc(var(--radius) * 0.7);
     animation: liIn 0.35s ease; }
   @keyframes liIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-  li.done { opacity: 0.6; }
-  li.done .label { text-decoration: line-through; color: var(--sub); }
-  .label { flex: 1; word-break: break-word; font-size: calc(clamp(0.95rem, 2.3cqi, 1.2rem) * var(--fs, 1)); }
-  .check { width: clamp(26px, 2.8cqi, 30px); height: clamp(26px, 2.8cqi, 30px); border-radius: 50%; border: 2px solid var(--violet); cursor: pointer; flex-shrink: 0; background: none; color: #fff; font-size: calc(clamp(0.75rem, 1.6cqi, 0.9rem) * var(--fs, 1)); display: flex; align-items: center; justify-content: center; }
-  li.done .check { background: var(--violet); }
-  li.done .check::after { content: '✓'; }
-  .del { background: none; color: var(--sub); border: none; padding: 8px 10px; font-size: calc(clamp(1rem, 2.4cqi, 1.3rem) * var(--fs, 1)); cursor: pointer; }
-  .status { font-size: calc(clamp(0.75rem, 2cqi, 0.8rem) * var(--fs, 1)); color: var(--sub); text-align: right; min-height: 1em; padding-right: 36px; }
 
   /* Streamdeck / Schnellzugriff */
   .streamdeck-card { align-items: stretch !important; text-align: left !important; justify-content: stretch !important; position: relative; }
@@ -262,15 +251,21 @@
   .streamdeck-card::after {
     content: '🚀'; position: absolute; left: -20px; top: -25px; font-size: 6.5rem; opacity: 0.06;
   }
-  .sd-grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: min(2.2cqi, 3.2cqb); flex: 1; min-height: 0; min-width: 0; }
-  .sd-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  .sd-grid { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 3), minmax(0, 1fr)); gap: min(2.2cqi, 3.2cqb); flex: 1; min-height: 0; min-width: 0; }
+  .sd-empty { grid-column: 1 / -1; grid-row: 1 / -1; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--sub); font-size: calc(0.9rem * var(--fs, 1)); padding: 12px; }
+  /* Jede Kachel misst sich selbst (container-type), damit das Icon immer genau passt:
+     mit Namen mittelgroß, ohne Namen so groß wie möglich und exakt zentriert. */
+  .sd-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
     background: var(--glass-strong); border: 1px solid var(--border); border-radius: calc(var(--radius) * 0.6);
     cursor: pointer; color: var(--text); padding: 4px; position: relative; overflow: hidden;
+    container-type: size; container-name: tile;
     min-width: 0; min-height: 0; transition: transform 0.15s ease, background 0.2s ease; }
   .sd-btn:hover { background: rgba(255,255,255,0.15); }
   .sd-btn:active { transform: scale(0.94); }
-  .sd-btn .sd-icon { font-size: calc(clamp(0.75rem, min(11cqi, 15cqb), 1.8rem) * var(--fs, 1)); min-width: 0; }
-  .sd-btn .sd-label { font-size: calc(clamp(0.75rem, min(4cqi, 5.5cqb), 0.75rem) * var(--fs, 1)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 95%; min-width: 0; }
+  .sd-btn .sd-icon { font-size: calc(min(46cqb, 50cqi) * var(--fs, 1)); line-height: 1; text-align: center; min-width: 0; }
+  .sd-btn.no-label .sd-icon { font-size: calc(min(62cqb, 62cqi) * var(--fs, 1)); }
+  .sd-btn .sd-label { font-size: calc(0.75rem * var(--fs, 1)); line-height: 1.2; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 95%; min-width: 0; }
+  .sd-btn.no-label .sd-label { display: none; }
   /* Bearbeiten-Knöpfe auf den Kacheln: 24 px statt 15 px, damit sie mit der Maus gut treffbar sind */
   .sd-remove { position: absolute; top: 3px; right: 3px; width: 24px; height: 24px; border-radius: 50%;
     background: rgba(255,90,90,0.95); color: #fff; font-size: 0.8rem; line-height: 1; border: none; cursor: pointer;
@@ -302,7 +297,7 @@
 
   /* Zahnrad: einziger sichtbarer Einstieg in alle Einstellungen */
   /* Zahnrad oben rechts - dort, wo die Maus von den Monitoren darüber ankommt */
-  .gear-btn { position: absolute; right: 12px; top: 14px; width: 34px; height: 34px; border-radius: 50%; z-index: 5;
+  .gear-btn { position: fixed; right: calc(var(--gap, 12px) + 8px); top: calc(var(--gap, 12px) + 8px); width: 34px; height: 34px; border-radius: 50%; z-index: 5;
     background: none; border: none; color: var(--sub); font-size: 1.15rem; opacity: 0.4; cursor: pointer;
     transition: opacity 0.25s ease, transform 0.5s ease; display: flex; align-items: center; justify-content: center; padding: 0; }
   .gear-btn:hover { opacity: 1; transform: rotate(60deg); }
@@ -429,7 +424,7 @@
   .ctrl-btn.mini.on { color: var(--cover); }
   .ctrl-btn.mini .rep1 { position: absolute; right: 1px; bottom: 1px; font-size: 0.5rem; font-weight: 800; }
   .ctrl-btn.heart.heart-corner { position: absolute; top: 8px; left: 8px; z-index: 3; }
-  /* Spotify-Seiten als Reiter - gleiches Bedienmuster wie "To-Dos | Aufträge" */
+  /* Spotify-Seiten als Reiter */
   .sp-switch { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 3; display: flex; gap: 2px;
     background: rgba(0,0,0,0.18); border: 1px solid var(--border); border-radius: 10px; padding: 2px; }
   .sp-switch button { width: 32px; height: 28px; border: none; background: none; color: var(--sub); border-radius: 8px; cursor: pointer;
@@ -457,100 +452,8 @@
   .pl-list li.pl-group { background: none; border: none; padding: 4px 2px 0; animation: none; color: var(--sub); text-transform: uppercase; letter-spacing: 0.06em;
     font-size: calc(clamp(0.75rem, 2cqi, 0.68rem) * var(--fs, 1)); }
 
-  /* ---------- To-Do-Ausbau ---------- */
-  .todo-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -2px 2px 8px; color: var(--sub);
-    font-size: calc(clamp(0.75rem, 1.8cqi, 0.85rem) * var(--fs, 1)); min-height: 1.6em; }
-  .todo-head .tbtns { display: flex; gap: 4px; }
-  .tbtn { background: none; border: none; color: var(--sub); font-size: inherit; cursor: pointer; padding: 3px 8px; border-radius: 8px; }
-  .tbtn:hover { color: var(--text); background: var(--glass-strong); }
-  #list li { cursor: grab; position: relative; }
-  #list li.dragging { opacity: 0.35; }
-  #list li.drop-before { box-shadow: 0 -3px 0 0 var(--violet); }
-  #list li.drop-after { box-shadow: 0 3px 0 0 var(--violet); }
-  /* Priorität: Farbe UND Ziffer, damit sie auch ohne Farbe (Minimal-Theme, Blendung) erkennbar ist */
-  .prio { width: 22px; height: 22px; border-radius: 50%; border: 1.5px dashed var(--sub); background: none; cursor: pointer; flex-shrink: 0; padding: 0; opacity: 0.45;
-    transition: opacity 0.2s ease, transform 0.15s ease; font-size: 0.75rem; font-weight: 800; color: #111; display: flex; align-items: center; justify-content: center; line-height: 1; }
-  .prio:hover { opacity: 1; transform: scale(1.1); }
-  li[data-prio] { border-left: 4px solid var(--prio); }
-  li[data-prio] .prio { border: none; background: var(--prio); opacity: 1; }
-  li.prio-red { --prio: #ff5a5a; } li.prio-amber { --prio: #f5b95c; } li.prio-blue { --prio: #5bb8ff; }
-  html[data-theme="mono"] li.prio-red { --prio: #e8696b; }
-  html[data-theme="mono"] li.prio-amber { --prio: #dcae5e; }
-  html[data-theme="mono"] li.prio-blue { --prio: #6ea9db; }
-
-  /* ---------- Rechte Kachel: Umschalter To-Dos / Aufträge ---------- */
   .hidden { display: none !important; }
-  .view { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-  /* Display unter den Monitoren: Spotify + Schnellzugriff (oft geklickt) in die obere Reihe */
-  html.actions-top .spotify-card { order: -2; }
-  html.actions-top .streamdeck-card { order: -1; }
-
-  .todo-switch { display: flex; gap: 3px; background: rgba(0,0,0,0.18); border: 1px solid var(--border); border-radius: 12px; padding: 3px; margin-bottom: 10px; align-self: flex-start; }
-  .todo-switch button { background: none; border: none; color: var(--sub); padding: 6px 14px; border-radius: 9px; cursor: pointer; font-weight: 600;
-    font-size: calc(clamp(0.78rem, 1.9cqi, 0.95rem) * var(--fs, 1)); display: flex; align-items: center; gap: 6px; }
-  .todo-switch button.active { background: var(--glass-strong); color: var(--text); }
-  .sw-count { font-size: 0.72em; background: var(--violet-soft); color: var(--violet); border-radius: 10px; padding: 1px 7px; }
-  .sw-count:empty { display: none; }
-
-  /* ---------- Aufträge ---------- */
-  :root { --s-neu: #9aa0b2; --s-arbeit: #5bb8ff; --s-wartet: #f5b95c; --s-fertig: #3ecf8e; --art-neu: #b3a8ff; --art-umbau: #4fd1c5; }
-  html[data-theme="mono"] { --s-neu: #8a8f99; --s-arbeit: #6ea9db; --s-wartet: #dcae5e; --s-fertig: #5fc28f; --art-neu: #a89ce8; --art-umbau: #5cbfb4; }
-  .af-connect { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; padding: 20px; }
-  .af-connect-title { font-weight: 700; font-size: calc(clamp(0.95rem, 2.6cqi, 1.2rem) * var(--fs, 1)); }
-  .af-connect p { color: var(--sub); margin: 0 0 6px; max-width: 360px; line-height: 1.5; font-size: calc(clamp(0.78rem, 1.9cqi, 0.92rem) * var(--fs, 1)); }
-  .af-secondary { background: rgba(255,255,255,0.1); color: var(--text); }
-  .af-top { display: flex; gap: 8px; margin-bottom: 8px; }
-  .af-top input { flex: 1; min-width: 0; font-size: calc(clamp(0.85rem, 2.1cqi, 1rem) * var(--fs, 1)); padding: 9px 13px; }
-  .af-top .link-btn { padding: 8px 18px; font-size: calc(clamp(0.95rem, 2.4cqi, 1.15rem) * var(--fs, 1)); }
-  .af-sub { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
-  .af-chip { background: none; border: 1px solid transparent; color: var(--sub); border-radius: 10px; padding: 4px 11px; cursor: pointer;
-    font-size: calc(clamp(0.75rem, 1.8cqi, 0.86rem) * var(--fs, 1)); display: flex; align-items: center; gap: 6px; }
-  .af-chip b { font-weight: 600; font-size: 0.85em; opacity: 0.8; }
-  .af-chip.active { background: var(--glass-strong); border-color: var(--border); color: var(--text); }
-  .af-saved { margin-left: auto; color: var(--sub); font-size: calc(clamp(0.75rem, 1.5cqi, 0.72rem) * var(--fs, 1)); white-space: nowrap; }
-  .af-saved.err { color: #ff6b6b; }
-  /* Statusfarbe als Streifen links: auf einen Blick sehen, was hängt */
-  #afList li { flex-direction: column; align-items: stretch; gap: 5px; cursor: pointer; transition: background 0.15s ease, opacity 0.3s ease;
-    border-left: 5px solid var(--c, var(--border)); }
-  #afList li:hover { background: rgba(255,255,255,0.14); }
-  #afList li.leaving { opacity: 0; }
-  #afList li.flash { animation: afFlash 1.4s ease; }
-  @keyframes afFlash { 0%, 40% { background: var(--violet-soft); } }
-  .af-l1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .af-kunde { font-weight: 700; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(clamp(0.9rem, 2.2cqi, 1.1rem) * var(--fs, 1)); }
-  .af-nr { color: var(--sub); font-variant-numeric: tabular-nums; font-size: calc(clamp(0.78rem, 1.9cqi, 0.95rem) * var(--fs, 1)); }
-  .af-l2 { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--sub); font-size: calc(clamp(0.75rem, 1.8cqi, 0.86rem) * var(--fs, 1)); }
-  .af-notes { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .af-art { flex-shrink: 0; font-weight: 600; font-size: 0.9em; padding: 1px 8px; border-radius: 20px; color: var(--c);
-    border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); background: color-mix(in srgb, var(--c) 12%, transparent); }
-  .af-art.Neumaschine { --c: var(--art-neu); } .af-art.Umbau { --c: var(--art-umbau); }
-  .af-date { flex-shrink: 0; font-variant-numeric: tabular-nums; }
-  .af-status { appearance: none; -webkit-appearance: none; flex-shrink: 0; cursor: pointer; outline: none; font-weight: 600;
-    font-size: calc(clamp(0.75rem, 1.7cqi, 0.82rem) * var(--fs, 1)); border-radius: 20px; padding: 3px 10px 3px 20px; color: var(--c);
-    border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); background-color: color-mix(in srgb, var(--c) 13%, transparent);
-    background-image: radial-gradient(circle at 10px 50%, var(--c) 3.5px, transparent 4px); background-repeat: no-repeat; }
-  .af-status option { color: #111; background: #fff; }
-  .st-Neu { --c: var(--s-neu); } .st-InArbeit { --c: var(--s-arbeit); } .st-Wartet { --c: var(--s-wartet); } .st-Fertig { --c: var(--s-fertig); }
-  .af-empty { color: var(--sub); text-align: center; padding: 30px 10px; font-size: calc(clamp(0.8rem, 2cqi, 0.95rem) * var(--fs, 1)); }
-  .af-empty b { display: block; color: var(--text); margin-bottom: 4px; }
-  #afList mark { background: rgba(245,185,92,0.35); color: inherit; border-radius: 3px; }
-
-  .af-modal { width: min(440px, 92vw) !important; position: relative; padding: 18px 20px !important; }
-  .af-modal label { margin: 9px 0 4px !important; }
-  .af-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
-  .af-grid input, .af-modal textarea, .af-path-row input { width: 100%; }
-  .af-modal textarea { background: rgba(0,0,0,0.2); border: 1px solid var(--border); color: var(--text); border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 0.88rem; resize: vertical; min-height: 84px; }
-  .af-choice { display: flex; gap: 5px; }
-  .af-choice button { flex: 1; background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--sub); border-radius: 10px; padding: 7px 4px; cursor: pointer; font-size: 0.8rem; }
-  .af-choice button.active { color: var(--c, var(--violet)); border-color: var(--c, var(--violet)); background: color-mix(in srgb, var(--c, var(--violet)) 14%, transparent); font-weight: 600; }
-  .af-choice button[data-v="Neumaschine"] { --c: var(--art-neu); } .af-choice button[data-v="Umbau"] { --c: var(--art-umbau); }
-  .af-choice button[data-v="Neu"] { --c: var(--s-neu); } .af-choice button[data-v="In Arbeit"] { --c: var(--s-arbeit); }
-  .af-choice button[data-v="Wartet"] { --c: var(--s-wartet); } .af-choice button[data-v="Fertig"] { --c: var(--s-fertig); }
-  .af-path-row { display: flex; gap: 6px; align-items: center; }
-  .af-path-row .corner-btn { height: 40px; min-width: 40px; border-radius: 10px; }
-  .af-mono { font-family: 'Cascadia Mono', Consolas, monospace; font-size: 0.82rem !important; }
-  .af-meta { color: var(--sub); font-size: 0.75rem; margin-top: 8px; }
-  .af-modal .invalid { border-color: #ff6b6b !important; }
+  html:not(.native) .native-only { display: none; }
 
   #toast { position: fixed; left: 50%; bottom: 18px; transform: translate(-50%, 160%); z-index: 160; display: flex; align-items: center; gap: 14px;
     background: #1b1e29; color: #eef0f6; border: 1px solid #343a4c; border-radius: 12px; padding: 9px 14px; font-size: 0.82rem;
@@ -589,14 +492,17 @@
     </div>
   </div>
 
-  <div class="col-left">
+  <div class="col-main">
+    <div class="card spotify-card" id="spotifyCard"></div>
+  </div>
+
+  <div class="col-side">
     <div class="card time-card">
       <div class="clock" id="clock"></div>
       <div class="date-line" id="date"></div>
       <div class="kw-badge" id="kw"></div>
     </div>
     <div class="card weather-card" id="weatherCard"><div class="weather-desc">Wetter lädt…</div></div>
-    <div class="card spotify-card" id="spotifyCard"></div>
     <div class="card streamdeck-card" id="streamdeckCard">
       <div class="corner-toolbar right sd-edit-bar">
         <button class="corner-btn" id="sdAddBtn" title="Kachel hinzufügen">+</button>
@@ -606,65 +512,19 @@
     </div>
   </div>
 
-  <div class="col-right">
-    <div class="card todo-card">
-      <div class="todo-switch" id="viewSwitch">
-        <button data-view="todos" class="active">To-Dos</button>
-        <button data-view="auftraege">Aufträge <span class="sw-count" id="afSwitchCount"></span></button>
-      </div>
-
-      <!-- Seite 2: Aufträge aus der lokalen auftraege.json -->
-      <div class="view hidden" id="afView">
-        <div class="af-connect hidden" id="afConnect">
-          <div class="af-connect-title" id="afConnectTitle">Auftragsordner verbinden</div>
-          <p id="afConnectText">Wähle einmal den Ordner mit deiner <b>auftraege.json</b> (oder einen leeren Ordner für eine neue Liste). Danach reicht ein Klick.</p>
-          <button class="link-btn" id="afConnectBtn">Ordner wählen</button>
-          <button class="link-btn af-secondary hidden" id="afOtherBtn">Anderen Ordner wählen</button>
-        </div>
-        <div class="view hidden" id="afMain">
-          <div class="af-top">
-            <input type="text" id="afSearch" placeholder="Aufträge suchen …" autocomplete="off">
-            <button class="link-btn" id="afAddBtn" title="Neuer Auftrag">+</button>
-          </div>
-          <div class="af-sub">
-            <button class="af-chip active" data-tab="aktiv">Aktiv <b id="afCntA">0</b></button>
-            <button class="af-chip" data-tab="fertig">Fertig <b id="afCntF">0</b></button>
-            <span class="af-saved" id="afSaved"></span>
-          </div>
-          <ul id="afList"></ul>
-          <div class="af-empty hidden" id="afEmpty"></div>
-        </div>
-      </div>
-
-      <div class="view" id="todoView">
-      <form id="form">
-        <input type="text" id="newTodo" placeholder="Neue Aufgabe…" autocomplete="off">
-        <button type="submit" class="link-btn">+</button>
-      </form>
-      <div class="todo-head">
-        <span id="todoCount"></span>
-        <div class="tbtns">
-          <button class="tbtn" id="toggleDoneBtn"></button>
-          <button class="tbtn" id="clearDoneBtn">Erledigte löschen</button>
-        </div>
-      </div>
-      <ul id="list"></ul>
-      </div>
-      <div class="status" id="status"></div>
-      <input type="file" id="importFile" accept="application/json" style="display:none;">
-      <button class="gear-btn" id="gearBtn" title="Einstellungen">⚙</button>
-    </div>
-  </div>
+  <input type="file" id="importFile" accept="application/json" style="display:none;">
+  <button class="gear-btn" id="gearBtn" title="Einstellungen">⚙</button>
 
   <div class="modal-overlay" id="tileModal">
     <div class="modal-box">
       <h3 id="tileModalTitle">Kachel bearbeiten</h3>
-      <label>Name</label>
-      <input type="text" id="tileModalLabel" placeholder="z. B. Mail">
+      <label>Icon (Emoji oder Zeichen)</label>
+      <input type="text" id="tileModalIcon" placeholder="🔗">
       <label>Link</label>
       <input type="text" id="tileModalUrl" placeholder="https://…">
-      <label>Icon/Emoji</label>
-      <input type="text" id="tileModalIcon" placeholder="🔗">
+      <div class="native-only" style="font-size:.75rem;opacity:.7;margin-top:4px">Auch möglich: Ordner (W:\Projekte), Datei oder Programm (C:\…\EXCEL.EXE)</div>
+      <label>Name <span style="opacity:.6">(optional – leer = nur Icon)</span></label>
+      <input type="text" id="tileModalLabel" placeholder="leer lassen für nur Icon">
       <div class="modal-actions">
         <button class="modal-cancel" id="tileModalCancel">Abbrechen</button>
         <button class="modal-save" id="tileModalSave">Speichern</button>
@@ -672,41 +532,6 @@
     </div>
   </div>
 
-  <div class="modal-overlay" id="afModal">
-    <div class="modal-box af-modal">
-      <button class="modal-close" id="afModalClose" title="Schließen">✕</button>
-      <h3 id="afModalTitle">Neuer Auftrag</h3>
-      <div class="af-grid">
-        <div><label>Kunde</label><input type="text" id="afKunde" list="afKundenList" autocomplete="off"><datalist id="afKundenList"></datalist></div>
-        <div><label>Auftrag</label><input type="text" id="afAuftrag" autocomplete="off"></div>
-      </div>
-      <label>Auftragsart</label>
-      <div class="af-choice" id="afArtChoice">
-        <button type="button" data-v="Neumaschine">Neumaschine</button>
-        <button type="button" data-v="Umbau">Umbau</button>
-      </div>
-      <label>Status</label>
-      <div class="af-choice" id="afStatusChoice">
-        <button type="button" data-v="Neu">Neu</button>
-        <button type="button" data-v="In Arbeit">In Arbeit</button>
-        <button type="button" data-v="Wartet">Wartet</button>
-        <button type="button" data-v="Fertig">Fertig</button>
-      </div>
-      <label>Pfad</label>
-      <div class="af-path-row">
-        <input type="text" id="afPfad" class="af-mono" autocomplete="off" placeholder="W:\…">
-        <button type="button" class="corner-btn" id="afCopyPath" title="Pfad kopieren">⧉</button>
-      </div>
-      <label>Notizen</label>
-      <textarea id="afNotizen" rows="4"></textarea>
-      <div class="af-meta" id="afMeta"></div>
-      <div class="modal-actions">
-        <button class="modal-cancel" id="afDelete" style="flex:0 0 auto; color:#ff6b6b;">Löschen</button>
-        <button class="modal-cancel" id="afCancel">Abbrechen</button>
-        <button class="modal-save" id="afSave">Speichern</button>
-      </div>
-    </div>
-  </div>
   <div id="toast"></div>
 
   <div class="modal-overlay" id="settingsModal">
@@ -837,12 +662,9 @@ document.addEventListener('contextmenu', e => { if (!e.target.closest('input')) 
 document.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '0'].includes(e.key)) e.preventDefault();
-  if (e.key === 'Escape') { closeTileModal(); closeSettings(); closeAfModal(); }
+  if (e.key === 'Escape') { closeTileModal(); closeSettings(); }
 });
-document.addEventListener('dragstart', e => {
-  // Ziehen nur bei den To-Dos erlaubt (Reihenfolge ändern), sonst nie
-  if (!(e.target.closest && e.target.closest('#list li'))) e.preventDefault();
-});
+document.addEventListener('dragstart', e => e.preventDefault());
 
 /* ---------------- Verbindungsanzeige ---------------- */
 let isOffline = !navigator.onLine;
@@ -873,7 +695,6 @@ updateNetPill();
    Streamdeck / Schnellzugriff
    ====================================================================== */
 const SD_KEY = 'dashboard_streamdeck_v1';
-const SCREEN_KEY = 'dashboard_link_screen_v1';
 let sdLinks = [];
 try { sdLinks = JSON.parse(localStorage.getItem(SD_KEY)) || []; } catch (e) { sdLinks = []; }
 const sdGrid = document.getElementById('sdGrid');
@@ -881,31 +702,55 @@ const sdCard = document.getElementById('streamdeckCard');
 
 function saveStreamdeck() { localStorage.setItem(SD_KEY, JSON.stringify(sdLinks)); }
 
-function getLinkScreen() { try { return JSON.parse(localStorage.getItem(SCREEN_KEY)); } catch (e) { return null; } }
-
 /* Öffnet einen Link - wenn ein Zielbildschirm gewählt ist, als eigenes Fenster genau dort */
+/* Links immer als normalen Tab öffnen - nie als eigenes Fenster ohne Tabs/Adressleiste.
+   Läuft das Dashboard als App-Fenster (--app), landet der Tab automatisch im normalen
+   Edge-Fenster auf dem Hauptbildschirm. */
+/* Läuft das Dashboard als eigene Anwendung (MiniDashboard.exe), stellt diese window.NATIVE bereit.
+   Dann öffnet Windows das Ziel selbst: Links im Standardbrowser, Ordner im Explorer, Programme direkt. */
+const IS_NATIVE = !!(window.NATIVE && window.NATIVE.token);
+if (IS_NATIVE) document.documentElement.classList.add('native');
+async function nativeCall(action, data) {
+  const r = await fetch('/api/' + action, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Dashboard-Token': window.NATIVE.token },
+    body: JSON.stringify(data || {})
+  });
+  if (!r.ok) throw new Error((await r.text()) || 'Fehler');
+}
+function nativeOpen(target) {
+  nativeCall('open', { target }).catch(e => showToast('Konnte nicht geöffnet werden: ' + e.message));
+}
 function openLink(url) {
-  const s = getLinkScreen();
-  if (s) {
-    const features = `popup,left=${s.left},top=${s.top},width=${s.width},height=${s.height}`;
-    const w = window.open(url, '_blank', features);
-    if (w) return;
-  }
-  window.open(url, '_blank');
+  if (IS_NATIVE) { nativeOpen(url); return; }
+  const a = document.createElement('a');
+  a.href = url; a.target = '_blank'; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
 }
 
+/* Spalten je nach Anzahl so wählen, dass die Kacheln möglichst quadratisch bleiben */
+function sdColumns(n) { return n <= 3 ? Math.max(1, n) : n === 4 ? 2 : n <= 9 ? 3 : n <= 16 ? 4 : 5; }
 function renderStreamdeck() {
   sdGrid.innerHTML = '';
+  const cols = sdColumns(sdLinks.length);
+  sdGrid.style.setProperty('--cols', cols);
+  sdGrid.style.setProperty('--rows', Math.max(1, Math.ceil(sdLinks.length / cols)));
+  if (!sdLinks.length) {
+    const e = document.createElement('div'); e.className = 'sd-empty';
+    e.textContent = 'Noch keine Kacheln – ⚙ › Kachel hinzufügen';
+    sdGrid.appendChild(e);
+  }
   sdLinks.forEach((link, idx) => {
     const btn = document.createElement('div');
-    btn.className = 'sd-btn';
+    btn.className = 'sd-btn' + (link.label ? '' : ' no-label');
+    btn.title = link.label || link.url;
     btn.innerHTML = `<button class="sd-remove" title="Entfernen">✕</button>` +
       `<button class="sd-edit" title="Bearbeiten">✎</button>` +
       `<button class="sd-move sd-move-left" title="Nach vorne">◀</button>` +
       `<button class="sd-move sd-move-right" title="Nach hinten">▶</button>` +
       `<div class="sd-icon"></div><div class="sd-label"></div>`;
     btn.querySelector('.sd-icon').textContent = link.icon || '🔗';
-    btn.querySelector('.sd-label').textContent = link.label;
+    btn.querySelector('.sd-label').textContent = link.label || '';
     btn.addEventListener('click', (e) => {
       if (e.target.closest('.sd-remove') || e.target.closest('.sd-edit') || e.target.closest('.sd-move')) return;
       if (sdCard.classList.contains('edit-mode')) return;
@@ -913,7 +758,7 @@ function renderStreamdeck() {
     });
     btn.querySelector('.sd-remove').addEventListener('click', () => {
       const [removed] = sdLinks.splice(idx, 1); saveStreamdeck(); renderStreamdeck();
-      showToast('Kachel „' + removed.label + '“ entfernt', 'Rückgängig', () => { sdLinks.splice(idx, 0, removed); saveStreamdeck(); renderStreamdeck(); });
+      showToast('Kachel „' + (removed.label || removed.icon || removed.url) + '“ entfernt', 'Rückgängig', () => { sdLinks.splice(idx, 0, removed); saveStreamdeck(); renderStreamdeck(); });
     });
     btn.querySelector('.sd-edit').addEventListener('click', () => openTileModal(idx));
     const leftBtn = btn.querySelector('.sd-move-left');
@@ -947,9 +792,9 @@ function openTileModal(idx) {
   tileModalTitle.textContent = tileModalEditIdx !== null ? 'Kachel bearbeiten' : 'Neue Kachel';
   tileModalLabel.value = link.label || '';
   tileModalUrl.value = link.url || '';
-  tileModalIcon.value = link.icon || '🔗';
+  tileModalIcon.value = link.icon || '';
   tileModal.classList.add('open');
-  setTimeout(() => tileModalLabel.focus(), 50);
+  setTimeout(() => (tileModalIcon.value ? tileModalUrl : tileModalIcon).focus(), 50);
 }
 function closeTileModal() { tileModal.classList.remove('open'); tileModalEditIdx = null; }
 document.getElementById('tileModalCancel').addEventListener('click', closeTileModal);
@@ -958,11 +803,12 @@ document.getElementById('tileModalSave').addEventListener('click', () => {
   const label = tileModalLabel.value.trim();
   const url = tileModalUrl.value.trim();
   const icon = tileModalIcon.value.trim() || '🔗';
-  if (!label || !url) { tileModalLabel.focus(); return; }
+  if (!url) { tileModalUrl.focus(); return; }   // nur der Link ist Pflicht; Name darf leer bleiben
   const entry = { label, url, icon };
   if (tileModalEditIdx !== null) sdLinks[tileModalEditIdx] = entry; else sdLinks.push(entry);
   saveStreamdeck(); renderStreamdeck(); closeTileModal();
 });
+tileModal.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('tileModalSave').click(); } });
 document.getElementById('sdAddBtn').addEventListener('click', () => openTileModal(null));
 document.getElementById('sdDoneBtn').addEventListener('click', () => sdCard.classList.remove('edit-mode'));
 renderStreamdeck();
@@ -990,6 +836,15 @@ function toggleFullscreen() {
   if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
   else document.exitFullscreen().catch(() => {});
 }
+
+/* Vollbild beim ersten Klick: Browser erlauben Vollbild nur nach einer Nutzeraktion,
+   deshalb schaltet der erste Klick nach dem Start ihn automatisch ein (einmalig). */
+let autoFsDone = false;
+document.addEventListener('pointerdown', () => {
+  if (IS_NATIVE || autoFsDone || document.fullscreenElement || appearance.autoFullscreen === false) return;
+  autoFsDone = true;
+  document.documentElement.requestFullscreen().catch(() => {});
+}, { capture: true });
 
 /* ======================================================================
    Uhrzeit / Datum / KW - Ziffern rollen beim Umspringen, exakt zur vollen Minute
@@ -1115,9 +970,11 @@ async function fetchWeather(lat, lon, name) {
     weatherCard.style.setProperty('--weather-soft', accent + '33');
     weatherCard.innerHTML = `
       <div class="weather-icon">${icon}</div>
-      <div class="weather-temp">${Math.round(data.current.temperature_2m)}°C</div>
-      <div class="weather-desc"></div>
-      <div class="weather-minmax">↓${Math.round(data.daily.temperature_2m_min[0])}° / ↑${Math.round(data.daily.temperature_2m_max[0])}°</div>`;
+      <div class="weather-info">
+        <div class="weather-temp">${Math.round(data.current.temperature_2m)}°C</div>
+        <div class="weather-desc"></div>
+        <div class="weather-minmax">↓${Math.round(data.daily.temperature_2m_min[0])}° / ↑${Math.round(data.daily.temperature_2m_max[0])}°</div>
+      </div>`;
     weatherCard.querySelector('.weather-desc').textContent = desc + (name ? ' · ' + name : '');
     if (!weatherShown) { restartAnim(weatherCard, 'swap-in'); weatherShown = true; }
   } catch (e) {
@@ -1129,443 +986,8 @@ async function fetchWeather(lat, lon, name) {
 loadWeather();
 setInterval(loadWeather, 15 * 60 * 1000);
 
-/* ======================================================================
-   To-Dos (lokal im Browser)
-   ====================================================================== */
-const STORAGE_KEY = 'mini_dashboard_todos_v1';
-let todos = [];
-try { todos = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch (e) { todos = []; }
-const list = document.getElementById('list');
-const statusEl = document.getElementById('status');
-
-const TODO_PREFS_KEY = 'dashboard_todo_prefs_v1';
-let todoPrefs = {};
-try { todoPrefs = JSON.parse(localStorage.getItem(TODO_PREFS_KEY)) || {}; } catch (e) { todoPrefs = {}; }
-function saveTodoPrefs() { localStorage.setItem(TODO_PREFS_KEY, JSON.stringify(todoPrefs)); }
-
-const PRIO_ORDER = ['', 'red', 'amber', 'blue'];
-const PRIO_NAMES = { '': 'Ohne Priorität', red: 'Priorität 1 (hoch)', amber: 'Priorität 2 (mittel)', blue: 'Priorität 3 (niedrig)' };
-const PRIO_DIGIT = { red: '1', amber: '2', blue: '3' };
-
-function render() {
-  list.innerHTML = '';
-  const open = todos.filter(t => !t.done);
-  const done = todos.filter(t => t.done);
-  // Offene oben, erledigte automatisch darunter
-  const visible = todoPrefs.hideDone ? open : open.concat(done);
-  visible.forEach(t => {
-    const li = document.createElement('li');
-    li.dataset.id = t.id;
-    li.draggable = true;
-    if (t.done) li.classList.add('done');
-    if (t.prio) { li.dataset.prio = t.prio; li.classList.add('prio-' + t.prio); }
-    li.style.animation = 'none';
-    const prio = document.createElement('button');
-    prio.className = 'prio';
-    prio.title = PRIO_NAMES[t.prio || ''] + ' – klicken zum Wechseln';
-    prio.textContent = PRIO_DIGIT[t.prio] || '';
-    prio.onclick = () => {
-      t.prio = PRIO_ORDER[(PRIO_ORDER.indexOf(t.prio || '') + 1) % PRIO_ORDER.length];
-      if (!t.prio) delete t.prio;
-      render(); save();
-    };
-    const check = document.createElement('button');
-    check.className = 'check';
-    check.onclick = () => { t.done = !t.done; render(); save(); };
-    const label = document.createElement('div');
-    label.className = 'label';
-    label.textContent = t.text;
-    const del = document.createElement('button');
-    del.className = 'del';
-    del.textContent = '✕';
-    del.onclick = () => {
-      const idx = todos.indexOf(t);
-      todos.splice(idx, 1); render(); save();
-      showToast('„' + t.text + '“ gelöscht', 'Rückgängig', () => { todos.splice(idx, 0, t); render(); save(); });
-    };
-    li.append(prio, check, label, del);
-    if (t.id === render.newId) li.style.animation = '';
-    list.appendChild(li);
-  });
-  render.newId = null;
-  updateTodoHead(open.length, done.length);
-}
-
-function updateTodoHead(openN, doneN) {
-  document.getElementById('todoCount').textContent =
-    openN ? (openN === 1 ? '1 offen' : openN + ' offen') : (doneN ? 'Alles erledigt ✓' : '');
-  const toggleBtn = document.getElementById('toggleDoneBtn');
-  const clearBtn = document.getElementById('clearDoneBtn');
-  toggleBtn.style.display = clearBtn.style.display = doneN ? '' : 'none';
-  toggleBtn.textContent = todoPrefs.hideDone ? `Erledigte zeigen (${doneN})` : 'Erledigte ausblenden';
-}
-document.getElementById('toggleDoneBtn').addEventListener('click', () => {
-  todoPrefs.hideDone = !todoPrefs.hideDone; saveTodoPrefs(); render();
-});
-document.getElementById('clearDoneBtn').addEventListener('click', () => {
-  const before = todos.slice();
-  const n = todos.filter(t => t.done).length;
-  todos = todos.filter(t => !t.done); render(); save();
-  showToast(n === 1 ? '1 erledigte Aufgabe gelöscht' : n + ' erledigte Aufgaben gelöscht', 'Rückgängig', () => { todos = before; render(); save(); });
-});
-
-/* ---- Reihenfolge per Ziehen ändern ---- */
-let dragId = null;
-function clearDropMarks() { list.querySelectorAll('li').forEach(l => l.classList.remove('drop-before', 'drop-after')); }
-list.addEventListener('dragstart', e => {
-  const li = e.target.closest('li'); if (!li) return;
-  dragId = li.dataset.id;
-  li.classList.add('dragging');
-  e.dataTransfer.effectAllowed = 'move';
-  e.dataTransfer.setData('text/plain', dragId);
-});
-list.addEventListener('dragend', () => {
-  dragId = null;
-  list.querySelectorAll('li').forEach(l => l.classList.remove('dragging'));
-  clearDropMarks();
-});
-list.addEventListener('dragover', e => {
-  if (!dragId) return;
-  const li = e.target.closest('li');
-  if (!li || li.dataset.id === dragId) return;
-  e.preventDefault();
-  const r = li.getBoundingClientRect();
-  const after = e.clientY > r.top + r.height / 2;
-  clearDropMarks();
-  li.classList.add(after ? 'drop-after' : 'drop-before');
-});
-list.addEventListener('drop', e => {
-  e.preventDefault();
-  const li = e.target.closest('li');
-  if (!li || !dragId || li.dataset.id === dragId) return;
-  const after = li.classList.contains('drop-after');
-  const from = todos.findIndex(t => t.id === dragId);
-  if (from < 0) return;
-  const [item] = todos.splice(from, 1);
-  let to = todos.findIndex(t => t.id === li.dataset.id);
-  if (after) to++;
-  todos.splice(to, 0, item);
-  render(); save();
-});
-function save() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(todos)); statusEl.textContent = 'Lokal gespeichert'; }
-  catch (e) { statusEl.textContent = 'Konnte nicht speichern'; }
-  clearTimeout(save._t);
-  save._t = setTimeout(() => { statusEl.textContent = ''; }, 1500);
-}
-document.getElementById('form').addEventListener('submit', e => {
-  e.preventDefault();
-  const input = document.getElementById('newTodo');
-  const text = input.value.trim();
-  if (!text) return;
-  const id = Date.now() + '-' + Math.random().toString(36).slice(2, 7);
-  todos.push({ id, text, done: false });
-  render.newId = id;
-  input.value = ''; render(); save();
-});
-render();
-
-/* ======================================================================
-   Aufträge - zweite Seite der rechten Kachel.
-   Liest/schreibt dieselbe auftraege.json wie die große auftraege.html,
-   im lokalen Ordner, den du einmal freigibst. Nichts davon geht ins Internet.
-   ====================================================================== */
-const AF_FILE = 'auftraege.json';
-const AF_BACKUP_DIR = 'Sicherungen';
-const AF_STATUSES = ['Neu', 'In Arbeit', 'Wartet', 'Fertig'];
-const VIEW_KEY = 'dashboard_right_view_v1';
-let afDir = null, afFileHandle = null, afLastMod = 0, afSaving = false, afQueued = false, afBlock = false;
-let afData = { version: 1, auftraege: [] };
-const afState = { tab: 'aktiv', q: '' };
-let afFlashId = null;
-
-/* Gleiche Datenbank wie auftraege.html -> liegen beide auf GitHub, reicht eine Freigabe für beide */
-function afIdbOpen() {
-  return new Promise((res, rej) => {
-    const r = indexedDB.open('auftraege-app', 1);
-    r.onupgradeneeded = () => r.result.createObjectStore('kv');
-    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
-  });
-}
-async function afIdbGet(k) {
-  try { const db = await afIdbOpen(); return await new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
-  catch (e) { return undefined; }
-}
-async function afIdbSet(k, v) {
-  try { const db = await afIdbOpen(); await new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
-  catch (e) {}
-}
-
-/* ---- Umschalten To-Dos / Aufträge ---- */
-let rightView = 'todos';
-try { rightView = localStorage.getItem(VIEW_KEY) || 'todos'; } catch (e) {}
-function setRightView(v) {
-  rightView = v;
-  try { localStorage.setItem(VIEW_KEY, v); } catch (e) {}
-  document.querySelectorAll('#viewSwitch button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
-  $id('todoView').classList.toggle('hidden', v !== 'todos');
-  $id('afView').classList.toggle('hidden', v !== 'auftraege');
-  if (v === 'auftraege') afEnsure();
-}
+/* ---- Kleine Helfer ---- */
 function $id(id) { return document.getElementById(id); }
-document.querySelectorAll('#viewSwitch button').forEach(b => b.onclick = () => setRightView(b.dataset.view));
-
-/* ---- Verbinden ---- */
-let afEnsured = false;
-async function afEnsure() {
-  if (afFileHandle) { afRender(); return; }
-  if (!('showDirectoryPicker' in window)) {
-    afShowConnect('Nicht unterstützt', 'Der Ordnerzugriff funktioniert nur in Edge oder Chrome.', null);
-    return;
-  }
-  const saved = await afIdbGet('dir');
-  if (saved) {
-    let perm = 'prompt';
-    try { perm = await saved.queryPermission({ mode: 'readwrite' }); } catch (e) {}
-    if (perm === 'granted') { await afOpen(saved); return; }
-    afShowConnect('Aufträge verbinden', 'Deine Liste liegt im Ordner „' + saved.name + '“. Ein Klick genügt.', async () => {
-      try {
-        if ((await saved.requestPermission({ mode: 'readwrite' })) === 'granted') await afOpen(saved);
-      } catch (e) { showToast('Ordner nicht erreichbar – ist das Laufwerk verbunden?'); }
-    }, true);
-  } else {
-    afShowConnect('Auftragsordner verbinden', null, afPick);
-  }
-}
-function afShowConnect(title, text, onClick, showOther) {
-  $id('afMain').classList.add('hidden');
-  $id('afConnect').classList.remove('hidden');
-  $id('afConnectTitle').textContent = title;
-  if (text) $id('afConnectText').textContent = text;
-  const btn = $id('afConnectBtn');
-  btn.classList.toggle('hidden', !onClick);
-  btn.textContent = showOther ? 'Verbinden' : 'Ordner wählen';
-  btn.onclick = onClick;
-  $id('afOtherBtn').classList.toggle('hidden', !showOther);
-  $id('afOtherBtn').onclick = afPick;
-}
-async function afPick() {
-  let h;
-  try { h = await window.showDirectoryPicker({ id: 'auftraege', mode: 'readwrite' }); } catch (e) { return; }
-  await afIdbSet('dir', h);
-  await afOpen(h);
-}
-async function afOpen(handle) {
-  try {
-    afDir = handle;
-    afFileHandle = await afDir.getFileHandle(AF_FILE, { create: true });
-    await afLoad();
-  } catch (e) { afFileHandle = null; showToast('Ordner konnte nicht geöffnet werden'); return; }
-  $id('afConnect').classList.add('hidden');
-  $id('afMain').classList.remove('hidden');
-  afSetSaved('„' + afDir.name + '“');
-  afRender();
-}
-async function afLoad() {
-  const f = await afFileHandle.getFile();
-  const text = await f.text();
-  afLastMod = f.lastModified;
-  if (!text.trim()) { afData = { version: 1, auftraege: [] }; afBlock = false; return; }
-  try {
-    const p = JSON.parse(text);
-    afData = Array.isArray(p) ? { version: 1, auftraege: p } : p;
-    if (!Array.isArray(afData.auftraege)) afData.auftraege = [];
-    afBlock = false;
-  } catch (e) {
-    afBlock = true;
-    afSetSaved('Datei beschädigt – Speichern gestoppt', true);
-  }
-}
-/* Änderungen aus der großen auftraege.html übernehmen (das Dashboard hat selten den Fokus, daher auch zeitgesteuert) */
-async function afCheckExternal() {
-  if (!afFileHandle || afSaving) return;
-  try {
-    const f = await afFileHandle.getFile();
-    if (f.lastModified !== afLastMod) { await afLoad(); afRender(); }
-  } catch (e) { afSetSaved('Ordner nicht erreichbar', true); }
-}
-setInterval(afCheckExternal, 30 * 1000);
-window.addEventListener('focus', afCheckExternal);
-
-/* ---- Speichern ---- */
-function afSetSaved(text, err) { const el = $id('afSaved'); el.textContent = text; el.classList.toggle('err', !!err); }
-async function afPersist() {
-  if (afBlock || !afFileHandle) return;
-  if (afSaving) { afQueued = true; return; }
-  afSaving = true;
-  try {
-    await afDailyBackup();
-    afData.version = 1; afData.gespeichert = new Date().toISOString();
-    const w = await afFileHandle.createWritable();
-    await w.write(JSON.stringify(afData, null, 2)); await w.close();
-    afLastMod = (await afFileHandle.getFile()).lastModified;
-    afSetSaved('Gespeichert ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }));
-  } catch (e) { afSetSaved('Nicht gespeichert!', true); showToast('Speichern fehlgeschlagen'); }
-  finally { afSaving = false; if (afQueued) { afQueued = false; afPersist(); } }
-}
-async function afDailyBackup() {
-  const today = new Date().toISOString().slice(0, 10);
-  if ((await afIdbGet('lastBackup')) === today) return;
-  try {
-    const cur = await (await afFileHandle.getFile()).text();
-    if (!cur.trim()) return;
-    const bd = await afDir.getDirectoryHandle(AF_BACKUP_DIR, { create: true });
-    const bf = await bd.getFileHandle('auftraege-' + today + '.json', { create: true });
-    const w = await bf.createWritable(); await w.write(cur); await w.close();
-    const names = [];
-    for await (const [n] of bd.entries()) if (/^auftraege-\d{4}-\d{2}-\d{2}\.json$/.test(n)) names.push(n);
-    names.sort();
-    for (const n of names.slice(0, Math.max(0, names.length - 30))) await bd.removeEntry(n);
-    await afIdbSet('lastBackup', today);
-  } catch (e) {}
-}
-
-/* ---- Darstellung ---- */
-function afHighlight(el, text) {
-  text = text == null ? '' : String(text);
-  const words = afState.q.toLowerCase().split(/\s+/).filter(Boolean);
-  if (!words.length) { el.textContent = text; return; }
-  const lower = text.toLowerCase(); const rs = [];
-  words.forEach(w => { let i = 0; while ((i = lower.indexOf(w, i)) !== -1) { rs.push([i, i + w.length]); i += w.length; } });
-  if (!rs.length) { el.textContent = text; return; }
-  rs.sort((a, b) => a[0] - b[0]);
-  const m = []; rs.forEach(r => { const l = m[m.length - 1]; if (l && r[0] <= l[1]) l[1] = Math.max(l[1], r[1]); else m.push(r.slice()); });
-  let p = 0;
-  m.forEach(([s, e]) => { if (s > p) el.append(text.slice(p, s)); const mk = document.createElement('mark'); mk.textContent = text.slice(s, e); el.append(mk); p = e; });
-  if (p < text.length) el.append(text.slice(p));
-}
-function afStatusClass(s) { return 'st-' + String(s || 'Neu').replace(/\s+/g, ''); }
-
-function afRender() {
-  const all = afData.auftraege;
-  const aktiv = all.filter(a => a.status !== 'Fertig'), fertig = all.filter(a => a.status === 'Fertig');
-  $id('afCntA').textContent = aktiv.length; $id('afCntF').textContent = fertig.length;
-  $id('afSwitchCount').textContent = afFileHandle ? aktiv.length : '';
-  document.querySelectorAll('.af-chip').forEach(c => c.classList.toggle('active', c.dataset.tab === afState.tab));
-  const words = afState.q.toLowerCase().split(/\s+/).filter(Boolean);
-  const rows = (afState.tab === 'aktiv' ? aktiv : fertig)
-    .filter(a => { const h = [a.kunde, a.auftrag, a.art, a.status, a.pfad, a.notizen].join(' ').toLowerCase(); return words.every(w => h.includes(w)); })
-    .sort((x, y) => afState.tab === 'fertig'
-      ? String(y.fertigAm || '').localeCompare(String(x.fertigAm || ''))
-      : (AF_STATUSES.indexOf(x.status) - AF_STATUSES.indexOf(y.status)) || String(x.kunde || '').localeCompare(String(y.kunde || ''), 'de'));
-  const ul = $id('afList'); ul.innerHTML = '';
-  rows.forEach(a => {
-    const li = document.createElement('li');
-    li.classList.add(afStatusClass(a.status));   // färbt den Streifen links in der Statusfarbe
-    li.style.animation = a.id === afFlashId ? '' : 'none';
-    if (a.id === afFlashId) li.classList.add('flash');
-    const l1 = document.createElement('div'); l1.className = 'af-l1';
-    const k = document.createElement('span'); k.className = 'af-kunde'; afHighlight(k, a.kunde || '–');
-    const nr = document.createElement('span'); nr.className = 'af-nr'; afHighlight(nr, a.auftrag || '');
-    const sel = document.createElement('select'); sel.className = 'af-status ' + afStatusClass(a.status);
-    AF_STATUSES.forEach(s => { const o = document.createElement('option'); o.value = o.textContent = s; sel.appendChild(o); });
-    sel.value = a.status || 'Neu';
-    sel.addEventListener('click', e => e.stopPropagation());
-    sel.addEventListener('change', () => afChangeStatus(a.id, sel.value, li));
-    l1.append(k, nr, sel);
-    const l2 = document.createElement('div'); l2.className = 'af-l2';
-    if (a.art) { const b = document.createElement('span'); b.className = 'af-art ' + a.art; b.textContent = a.art; l2.appendChild(b); }
-    if (afState.tab === 'fertig' && a.fertigAm) { const d = document.createElement('span'); d.className = 'af-date'; d.textContent = new Date(a.fertigAm).toLocaleDateString('de-DE'); l2.appendChild(d); }
-    const n = document.createElement('span'); n.className = 'af-notes'; afHighlight(n, (a.notizen || '').replace(/\s*\n\s*/g, ' · ')); l2.appendChild(n);
-    li.append(l1, l2);
-    li.addEventListener('click', () => afOpenModal(a.id));
-    ul.appendChild(li);
-  });
-  afFlashId = null;
-  const empty = $id('afEmpty'); empty.innerHTML = '';
-  empty.classList.toggle('hidden', rows.length > 0);
-  if (!rows.length) {
-    const b = document.createElement('b');
-    if (afState.q) { b.textContent = 'Keine Treffer'; empty.append(b, 'Andere Suchbegriffe probieren.'); }
-    else if (afState.tab === 'aktiv') { b.textContent = all.length ? 'Alles erledigt 🎉' : 'Noch keine Aufträge'; empty.append(b, all.length ? '' : 'Mit + anlegen.'); }
-    else { b.textContent = 'Noch nichts fertig'; }
-  }
-  const dl = $id('afKundenList'); dl.innerHTML = '';
-  [...new Set(all.map(a => (a.kunde || '').trim()).filter(Boolean))].sort((x, y) => x.localeCompare(y, 'de'))
-    .forEach(kd => { const o = document.createElement('option'); o.value = kd; dl.appendChild(o); });
-}
-document.querySelectorAll('.af-chip').forEach(c => c.onclick = () => { afState.tab = c.dataset.tab; afRender(); });
-$id('afSearch').addEventListener('input', () => { afState.q = $id('afSearch').value.trim(); afRender(); });
-
-/* ---- Ändern ---- */
-function afApplyStatus(a, s) {
-  if (s === 'Fertig' && a.status !== 'Fertig') a.fertigAm = new Date().toISOString();
-  if (s !== 'Fertig') delete a.fertigAm;
-  a.status = s; a.geaendert = new Date().toISOString();
-}
-function afChangeStatus(id, s, li) {
-  const a = afData.auftraege.find(x => x.id === id); if (!a) return;
-  const before = { status: a.status, fertigAm: a.fertigAm, geaendert: a.geaendert };
-  const leaves = (afState.tab === 'aktiv' && s === 'Fertig') || (afState.tab === 'fertig' && s !== 'Fertig');
-  afApplyStatus(a, s); afPersist();
-  if (!leaves) { afRender(); return; }
-  li.classList.add('leaving'); setTimeout(afRender, 300);
-  const name = a.auftrag || a.kunde || 'Auftrag';
-  showToast(s === 'Fertig' ? '„' + name + '“ ist fertig' : '„' + name + '“ ist wieder aktiv', 'Rückgängig', () => {
-    Object.assign(a, before); if (!before.fertigAm) delete a.fertigAm;
-    afPersist(); afFlashId = a.id; afRender();
-  });
-}
-
-/* ---- Bearbeiten-Fenster ---- */
-const afModal = $id('afModal');
-let afEditId = null, afArt = 'Neumaschine', afStatus = 'Neu', afDelArmed = false;
-function afSetChoice(id, v) { $id(id).querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.v === v)); }
-$id('afArtChoice').onclick = e => { const b = e.target.closest('button'); if (b) { afArt = b.dataset.v; afSetChoice('afArtChoice', afArt); } };
-$id('afStatusChoice').onclick = e => { const b = e.target.closest('button'); if (b) { afStatus = b.dataset.v; afSetChoice('afStatusChoice', afStatus); } };
-function afOpenModal(id) {
-  afEditId = id || null;
-  const a = id ? afData.auftraege.find(x => x.id === id) : null;
-  $id('afModalTitle').textContent = a ? 'Auftrag bearbeiten' : 'Neuer Auftrag';
-  $id('afKunde').value = a ? a.kunde || '' : '';
-  $id('afAuftrag').value = a ? a.auftrag || '' : '';
-  $id('afPfad').value = a ? a.pfad || '' : '';
-  $id('afNotizen').value = a ? a.notizen || '' : '';
-  afArt = a ? a.art || 'Neumaschine' : 'Neumaschine';
-  afStatus = a ? a.status || 'Neu' : 'Neu';
-  afSetChoice('afArtChoice', afArt); afSetChoice('afStatusChoice', afStatus);
-  $id('afKunde').classList.remove('invalid');
-  $id('afDelete').classList.toggle('hidden', !a);
-  afDelArmed = false; $id('afDelete').textContent = 'Löschen';
-  const d = iso => iso ? new Date(iso).toLocaleDateString('de-DE') : '';
-  $id('afMeta').textContent = a ? 'Angelegt ' + d(a.erstellt) + (a.fertigAm ? ' · fertig ' + d(a.fertigAm) : '') : '';
-  afModal.classList.add('open');
-  setTimeout(() => (a ? $id('afNotizen') : $id('afKunde')).focus(), 60);
-}
-function closeAfModal() { afModal.classList.remove('open'); afEditId = null; }
-$id('afModalClose').onclick = closeAfModal;
-$id('afCancel').onclick = closeAfModal;
-afModal.addEventListener('click', e => { if (e.target === afModal) closeAfModal(); });
-$id('afSave').onclick = () => {
-  const kunde = $id('afKunde').value.trim(), auftrag = $id('afAuftrag').value.trim();
-  if (!kunde && !auftrag) { $id('afKunde').classList.add('invalid'); $id('afKunde').focus(); return; }
-  const fields = { kunde, auftrag, art: afArt, pfad: $id('afPfad').value.trim(), notizen: $id('afNotizen').value.trim() };
-  let a;
-  if (afEditId) { a = afData.auftraege.find(x => x.id === afEditId); Object.assign(a, fields); afApplyStatus(a, afStatus); }
-  else {
-    a = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), ...fields, status: 'Neu', erstellt: new Date().toISOString() };
-    afApplyStatus(a, afStatus); afData.auftraege.push(a);
-  }
-  afState.tab = a.status === 'Fertig' ? 'fertig' : 'aktiv';
-  afFlashId = a.id;
-  closeAfModal(); afPersist(); afRender();
-};
-$id('afDelete').onclick = () => {
-  if (!afDelArmed) { afDelArmed = true; $id('afDelete').textContent = 'Wirklich?'; return; }
-  const idx = afData.auftraege.findIndex(x => x.id === afEditId); if (idx < 0) return;
-  const [rm] = afData.auftraege.splice(idx, 1);
-  closeAfModal(); afPersist(); afRender();
-  showToast('„' + (rm.auftrag || rm.kunde) + '“ gelöscht', 'Rückgängig', () => { afData.auftraege.splice(idx, 0, rm); afPersist(); afRender(); });
-};
-$id('afCopyPath').onclick = async () => {
-  const p = $id('afPfad').value.trim(); if (!p) return;
-  try { await navigator.clipboard.writeText(p); showToast('Pfad kopiert – im Explorer mit Strg+V einfügen'); } catch (e) { showToast('Kopieren nicht möglich'); }
-};
-$id('afKunde').addEventListener('input', () => $id('afKunde').classList.remove('invalid'));
-$id('afAddBtn').onclick = () => afOpenModal(null);
-afModal.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $id('afSave').click(); });
-
-/* ---- Kurze Hinweise unten mit optionaler Aktion ---- */
 let toastTimer = null;
 function showToast(text, actionLabel, onAction) {
   const t = $id('toast'); t.innerHTML = '';
@@ -1580,8 +1002,6 @@ function showToast(text, actionLabel, onAction) {
   toastTimer = setTimeout(() => t.classList.remove('show'), actionLabel ? 6000 : 2600);
 }
 
-setRightView(rightView);
-
 /* ======================================================================
    Spotify: echte Steuerung via PKCE OAuth
    ====================================================================== */
@@ -1592,7 +1012,13 @@ const card = document.getElementById('spotifyCard');
 let spotifyView = 'player';
 let pollTimer = null;
 
-function getConfig() { try { return JSON.parse(localStorage.getItem(CFG_KEY)) || null; } catch (e) { return null; } }
+function getConfig() {
+  let cfg = null;
+  try { cfg = JSON.parse(localStorage.getItem(CFG_KEY)) || null; } catch (e) {}
+  // In der Anwendung muss Spotify immer zur lokalen Adresse zurückleiten, auch nach einem Backup-Import von GitHub.
+  if (cfg && IS_NATIVE) cfg.redirect = location.origin + location.pathname;
+  return cfg;
+}
 function setConfig(cfg) { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); }
 function getTokens() { try { return JSON.parse(localStorage.getItem(TOKEN_KEY)) || null; } catch (e) { return null; } }
 function setTokens(t) { localStorage.setItem(TOKEN_KEY, JSON.stringify(t)); }
@@ -2119,25 +1545,57 @@ function renderSettingsMain() {
   settingsModal.classList.remove('see-through');
   settingsBody.innerHTML = '';
   const wrap = document.createElement('div'); wrap.className = 'set-list';
-  const scr = getLinkScreen();
   wrap.append(
     settingsButton('＋', 'Kachel hinzufügen', '', () => { closeSettings(); openTileModal(null); }),
     settingsButton('✎', 'Kacheln bearbeiten & sortieren', '', () => { closeSettings(); sdCard.classList.add('edit-mode'); }),
-    settingsButton('🖥', 'Links öffnen auf', scr ? scr.label : 'diesem Bildschirm', renderScreenPicker),
     settingsSep(),
-    settingsButton('⛶', 'Vollbild', document.fullscreenElement ? 'an' : 'aus', () => { toggleFullscreen(); closeSettings(); }),
+    ...(IS_NATIVE ? [] : [settingsButton('⛶', 'Vollbild', document.fullscreenElement ? 'an' : 'aus', () => { toggleFullscreen(); closeSettings(); })]),
     settingsButton('🎨', 'Theme', themeName(), renderThemePicker),
     settingsButton('🔤', 'Aussehen anpassen', 'Schrift, Größe …', renderAppearancePanel),
     settingsButton('🌙', 'StandBy jetzt starten', '', () => { closeSettings(); setTimeout(enterStandby, 350); }),
+    ...(IS_NATIVE ? [] : [settingsButton('🚀', 'Autostart-Verknüpfung', 'Position messen', renderShortcutPanel)]),
     settingsButton('📍', 'Wetter-Ort ändern', '', () => { closeSettings(); renderWeatherSettings(); }),
     settingsButton('🎵', 'Spotify neu verbinden', '', () => { closeSettings(); reconnectSpotify(); }),
     settingsButton('🔑', 'Spotify Client-ID ändern', '', () => { closeSettings(); renderSettingsForm(); }),
-    settingsButton('📁', 'Auftragsordner wählen', afDir ? afDir.name : 'nicht verbunden', () => { closeSettings(); setRightView('auftraege'); afPick(); }),
     settingsSep(),
     settingsButton('💾', 'Backup speichern', 'alles', exportBackup),
     settingsButton('📂', 'Backup laden', '', () => document.getElementById('importFile').click())
   );
+  if (IS_NATIVE) wrap.append(settingsSep(), settingsButton('⏻', 'Dashboard beenden', '', () => nativeCall('quit').catch(() => {})));
   settingsBody.appendChild(wrap);
+}
+
+/* ---- Autostart-Verknüpfung: misst den Bildschirm, auf dem das Dashboard gerade steht ---- */
+const EDGE_PATH = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
+function renderShortcutPanel() {
+  settingsTitle.textContent = 'Autostart-Verknüpfung';
+  settingsModal.classList.remove('see-through');
+  settingsBody.innerHTML = '';
+  // availLeft/availTop = linke obere Ecke des Bildschirms, auf dem das Fenster gerade ist
+  const left = typeof screen.availLeft === 'number' ? screen.availLeft : window.screenX;
+  const top = typeof screen.availTop === 'number' ? screen.availTop : window.screenY;
+  const w = screen.width, h = screen.height;
+  const url = location.origin + location.pathname;
+  const cmd = `"${EDGE_PATH}" --app="${url}" --window-position=${left},${top} --window-size=${w},${h} --start-fullscreen`;
+
+  const note = document.createElement('p'); note.className = 'set-note';
+  note.textContent = 'Erst dieses Fenster auf das kleine Display ziehen, dann hier öffnen. Gemessen: Bildschirm bei ' +
+    left + ', ' + top + ' mit ' + w + ' × ' + h + ' Pixeln.';
+  const ta = document.createElement('textarea');
+  ta.readOnly = true; ta.value = cmd; ta.rows = 5;
+  ta.style.cssText = 'width:100%; background:rgba(0,0,0,0.25); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:10px; font:0.78rem Consolas, monospace; resize:none;';
+  const how = document.createElement('p'); how.className = 'set-note'; how.style.marginTop = '10px';
+  how.textContent = 'Kopieren, dann Rechtsklick auf deine Verknüpfung → Eigenschaften → alles im Feld „Ziel“ ersetzen → OK.';
+  const wrap = document.createElement('div'); wrap.className = 'set-list';
+  wrap.append(
+    settingsButton('⧉', 'Befehl kopieren', '', async () => {
+      try { await navigator.clipboard.writeText(cmd); showToast('Kopiert – jetzt ins Feld „Ziel“ einfügen'); }
+      catch (e) { ta.select(); document.execCommand('copy'); showToast('Kopiert'); }
+    }),
+    settingsButton('↻', 'Neu messen', '', renderShortcutPanel),
+    settingsButton('←', 'Zurück', '', renderSettingsMain)
+  );
+  settingsBody.append(note, ta, how, wrap);
 }
 
 /* ---- Theme-Auswahl mit kleiner Farbvorschau ---- */
@@ -2173,51 +1631,6 @@ function renderThemePicker() {
   });
   wrap.append(settingsSep(), settingsButton('←', 'Zurück', '', renderSettingsMain));
   settingsBody.appendChild(wrap);
-}
-
-/* ---- Zielbildschirm für Links (Window-Management-API, nur Edge/Chrome) ---- */
-async function renderScreenPicker() {
-  settingsTitle.textContent = 'Links öffnen auf';
-  settingsBody.innerHTML = '';
-  const note = document.createElement('p'); note.className = 'set-note';
-  const wrap = document.createElement('div'); wrap.className = 'set-list';
-  settingsBody.append(note, wrap);
-  const back = () => renderSettingsMain();
-
-  if (!('getScreenDetails' in window)) {
-    note.textContent = 'Dein Browser unterstützt das nicht. Es funktioniert in Edge und Chrome, wenn die Seite über https läuft.';
-    wrap.append(settingsButton('←', 'Zurück', '', back));
-    return;
-  }
-  note.textContent = 'Beim ersten Mal fragt der Browser, ob die Seite Fenster auf allen Bildschirmen platzieren darf – bitte erlauben.';
-  let details;
-  try { details = await window.getScreenDetails(); }
-  catch (e) {
-    note.textContent = 'Der Browser hat die Berechtigung verweigert. Du kannst sie über das Schloss-Symbol in der Adresszeile („Fensterverwaltung“) wieder erlauben.';
-    wrap.append(settingsButton('←', 'Zurück', '', back));
-    return;
-  }
-  note.textContent = 'Wähle den Bildschirm, auf dem Links aus den Kacheln als eigenes Fenster aufgehen sollen. Nummeriert von links nach rechts.';
-  const current = getLinkScreen();
-  const screens = [...details.screens].sort((a, b) => a.availLeft - b.availLeft);
-  screens.forEach((s, i) => {
-    const isHere = s === details.currentScreen;
-    const label = `Bildschirm ${i + 1}`;
-    const hint = `${s.width}×${s.height}` + (s.isPrimary ? ' · Haupt' : '') + (isHere ? ' · Dashboard' : '');
-    const active = current && current.left === s.availLeft && current.top === s.availTop;
-    wrap.append(settingsButton('🖥', label, hint, () => {
-      localStorage.setItem(SCREEN_KEY, JSON.stringify({
-        left: s.availLeft, top: s.availTop, width: s.availWidth, height: s.availHeight, label
-      }));
-      renderScreenPicker();
-    }, active));
-  });
-  wrap.append(
-    settingsButton('↩', 'Im selben Fenster (neuer Tab)', '', () => { localStorage.removeItem(SCREEN_KEY); renderScreenPicker(); }, !current),
-    settingsSep(),
-    settingsButton('🧪', 'Testfenster öffnen', '', () => openLink('about:blank')),
-    settingsButton('←', 'Zurück', '', back)
-  );
 }
 
 /* ---- Aussehen anpassen (Live-Vorschau) ---- */
@@ -2318,8 +1731,8 @@ function renderAppearancePanel() {
     apGroup('Anzeige'),
     apRow('Sekunden anzeigen', apSwitch('showSeconds', false, () => { lastClock = ''; clockEl.innerHTML = ''; tick(); scheduleTick(); })),
     apRow('Kalenderwoche', apSwitch('showKw', true)),
-    apRow('Spotify & Schnellzugriff oben', apSwitch('actionsTop', true)),
     apRow('Animationen', apSwitch('animations', true)),
+    apRow('Vollbild beim ersten Klick', apSwitch('autoFullscreen', true)),
     apRow('Mauszeiger ausblenden', apSwitch('hideCursor', true, wakeCursor)),
     apRow('… nach Sekunden', apRange('cursorDelay', 1, 15, 1, 3, 's', wakeCursor)),
 
@@ -2343,7 +1756,7 @@ function renderAppearancePanel() {
 }
 
 /* ---- Backup: alles außer Spotify-Login ---- */
-const BACKUP_KEYS = [STORAGE_KEY, SD_KEY, THEME_KEY, WEATHER_LOC_KEY, CFG_KEY, SCREEN_KEY, APPEARANCE_KEY, TODO_PREFS_KEY, VIEW_KEY];
+const BACKUP_KEYS = [SD_KEY, THEME_KEY, WEATHER_LOC_KEY, CFG_KEY, APPEARANCE_KEY];
 function exportBackup() {
   const data = {};
   BACKUP_KEYS.forEach(k => { const v = localStorage.getItem(k); if (v !== null) data[k] = v; });
@@ -2359,14 +1772,11 @@ document.getElementById('importFile').addEventListener('change', (e) => {
   reader.onload = () => {
     try {
       const loaded = JSON.parse(reader.result);
-      if (Array.isArray(loaded)) {           // altes Format: nur To-Dos
-        todos = loaded; render(); save(); closeSettings(); return;
-      }
       if (loaded && loaded.data) {
         BACKUP_KEYS.forEach(k => { if (typeof loaded.data[k] === 'string') localStorage.setItem(k, loaded.data[k]); });
         location.reload();
       }
-    } catch (err) { statusEl.textContent = 'Ungültige Datei'; }
+    } catch (err) { showToast('Ungültige Datei'); }
   };
   reader.readAsText(file); e.target.value = '';
 });
