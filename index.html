@@ -1355,7 +1355,26 @@ async function fillPlaylists(token) {
     if (!spotifyBroken) noteEl.textContent = 'Playlists konnten nicht geladen werden.';
     return;
   }
-  noteEl.textContent = data.items.length ? '' : 'Keine Playlists gefunden.';
+  noteEl.textContent = '';
+  // Lieblingssongs sind keine Playlist und fehlen in der Spotify-Liste: fester Eintrag ganz oben
+  const fav = plRow({
+    icon: '♥', title: 'Lieblingssongs', sub: 'Deine gespeicherten Songs',
+    onClick: async () => {
+      noteEl.textContent = 'Starte „Lieblingssongs“…';
+      const me = await spotifyApi('/me', 'GET');
+      if (me && me.id) {
+        await spotifyApi('/me/player/play', 'PUT', { context_uri: 'spotify:user:' + encodeURIComponent(me.id) + ':collection' });
+      } else {
+        const tr = await spotifyApi('/me/tracks?limit=50', 'GET');   // Ersatz: die zuletzt gespeicherten 50 Songs
+        const uris = tr && Array.isArray(tr.items) ? tr.items.filter(i => i && i.track).map(i => i.track.uri) : [];
+        if (uris.length) await spotifyApi('/me/player/play', 'PUT', { uris });
+      }
+      renderPlayer();
+    }
+  });
+  const favIco = fav.querySelector('.pl-ico'); if (favIco) favIco.style.color = '#ff5c8a';
+  listEl.appendChild(fav);
+  if (!data.items.length) noteEl.textContent = 'Sonst keine Playlists gefunden.';
   data.items.filter(Boolean).forEach(pl => {
     const count = pl.tracks && typeof pl.tracks.total === 'number' ? pl.tracks.total + ' Songs' : (pl.owner ? pl.owner.display_name : '');
     listEl.appendChild(plRow({
